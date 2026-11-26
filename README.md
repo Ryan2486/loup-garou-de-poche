@@ -6,7 +6,7 @@ Le jeu du **Loup-Garou** (Les Loups-Garous de Thiercelieux) sur **un seul télé
 
 ## Comment jouer
 
-1. **Le narrateur prépare la partie** : nombre de joueurs (4 à 24, sans compter le narrateur), déroulement de la nuit, options (voix du narrateur, élection d’un capitaine) et composition. Le jeu propose une composition conseillée ; les villageois complètent automatiquement.
+1. **Le narrateur prépare la partie** : nombre de joueurs (4 à 24, sans compter le narrateur), déroulement de la nuit, options (voix du narrateur, capitaine choisi par le narrateur ou tiré au sort) et composition. Le jeu propose une composition conseillée ; les villageois complètent automatiquement.
 2. **Distribution** : le téléphone fait le tour de la table (toujours dans le même sens, l’ordre compte pour le Montreur d’Ours et le Chevalier). Chacun saisit son prénom, se prend en photo et découvre son rôle tiré au sort.
 3. **La nuit**, selon le mode choisi (voir ci-dessous).
 4. **Le jour** : le téléphone annonce les morts, gère le chrono du débat, le capitaine (voix double), le vote (à main levée ou secret), les amoureux, le Chasseur, etc.
@@ -15,7 +15,7 @@ Le **grimoire** (bouton en haut à droite sur les écrans publics) est réservé
 
 ### Deux modes de nuit
 
-- **Le narrateur désigne** (classique) : le narrateur lit le script affiché (ou le téléphone le lit à voix haute), les joueurs réveillés montrent leur choix du doigt et le narrateur touche le joueur désigné sur l’écran.
+- **Le narrateur désigne** (classique) : le narrateur lit le script affiché (ou le téléphone le lit à voix haute), les joueurs réveillés montrent leur choix du doigt et le narrateur touche le joueur désigné sur l’écran. Pour que les amoureux, les sœurs, les frères et les charmés se reconnaissent, le narrateur choisit à chaque fois : se déplacer pour tapoter les épaules, ou faire tourner le téléphone pour que chacun vérifie en secret s’il est concerné.
 - **Le téléphone tourne** (pensé pour les obstacles) : grande table, canapé, joueurs éloignés, narrateur qui ne peut pas se déplacer… La nuit, le téléphone passe de main en main dans un ordre tiré au hasard. L’écran affiche la photo du prochain joueur, qui agit en secret puis le passe. **Tout le monde** le tient, même sans pouvoir (il désigne alors un suspect pour la forme), donc personne ne devine qui a agi. La première nuit, s’il y a des rôles d’installation (Voleur, Cupidon, Enfant sauvage, Chien-Loup), le téléphone fait deux tours. Le vote du jour peut aussi être secret.
 
 ### Rôles (29)

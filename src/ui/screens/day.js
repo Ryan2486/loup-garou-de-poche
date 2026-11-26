@@ -31,13 +31,28 @@ export const pend = () => {
   if (!al.length) {
     return `${header()}<p class="muted">Plus personne pour reprendre le flambeau.</p><button class="btn primary" data-a="pendDone">Continuer</button>`;
   }
+  if (S.captainPick === 'hasard') {
+    if (S.sub) {
+      const n = P(S.sub);
+      return `${header()}<h2>Succession</h2>${script(`Le sort désigne ${n.name} comme nouveau capitaine.`)}<div class="cover">${av(n, 'xl')}<h2>${esc(n.name)}</h2></div><button class="btn primary" data-a="succ">Continuer</button>`;
+    }
+    return `${header()}<h2>Succession</h2>${script(`${p.name} était le capitaine. Son successeur va être tiré au sort.`)}<button class="btn primary" data-a="succDraw">Tirer au sort</button>`;
+  }
   return `${header()}<h2>Succession</h2>${script(`${p.name} était le capitaine. Avant de mourir, il désigne son successeur.`)}${grid(al)}<button class="btn primary" data-a="succ" ${S.sel.length === 1 ? '' : 'disabled'}>Nommer capitaine</button>`;
 };
 
 /* ================= JOUR ================= */
-export const mayor =
-  () => `${header()}<h2>Élection du capitaine</h2>${script('Avant de débattre, le village élit son capitaine. Sa voix comptera double. Qui se présente ? Votez à main levée.')}${grid(alive(), { pub: true })}
-<button class="btn primary" data-a="mayorOk" ${S.sel.length === 1 ? '' : 'disabled'}>Élire ${S.sel.length ? nm(S.sel[0]) : 'ce joueur'}</button><button class="btn ghost" data-a="mayorSkip">Pas de capitaine</button>`;
+export const mayor = () => {
+  if (S.captainPick === 'hasard') {
+    if (S.sub) {
+      const p = P(S.sub);
+      return `${header()}<h2>Le sort a parlé</h2>${script(`Le sort désigne ${p.name} comme capitaine. Sa voix comptera double.`)}<div class="cover">${av(p, 'xl')}<h2>${esc(p.name)}</h2><span class="eyebrow">Capitaine</span></div><button class="btn primary" data-a="mayorOk">Commencer le débat</button>`;
+    }
+    return `${header()}<h2>Tirage du capitaine</h2>${script('Avant de débattre, le sort va désigner le capitaine. Sa voix comptera double.')}<button class="btn primary" data-a="mayorDraw">Tirer au sort</button><button class="btn ghost" data-a="mayorSkip">Pas de capitaine</button>`;
+  }
+  return `${header()}<h2>Choix du capitaine</h2>${script('Avant de débattre, le village a besoin d’un capitaine. Sa voix comptera double.', 'Le narrateur choisit le capitaine : à sa guise, ou après un vote à main levée.')}${grid(alive(), { pub: true })}
+<button class="btn primary" data-a="mayorOk" ${S.sel.length === 1 ? '' : 'disabled'}>Nommer ${S.sel.length ? nm(S.sel[0]) : 'ce joueur'} capitaine</button><button class="btn ghost" data-a="mayorSkip">Pas de capitaine</button>`;
+};
 export const day = () => {
   const al = alive(),
     dead = S.players.filter((p) => !p.alive),

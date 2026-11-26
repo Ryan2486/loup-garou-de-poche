@@ -191,4 +191,54 @@ describe('scénarios dirigés', () => {
     expect(b).toBeTruthy();
     expect(b.disabled).toBe(false);
   });
+
+  it('Mode narrateur : les amoureux se reconnaissent en faisant tourner le téléphone', async () => {
+    const t = await setup('narr', ['cupidon', 'loup', 'villageois', 'villageois', 'villageois', 'villageois']);
+    t.A.startNight();
+    t.A.next(); // intro -> cupid
+    t.A.pick('p2');
+    t.A.pick('p4');
+    t.A.cupidOk();
+    expect(t.L.S.screen).toBe('night');
+    t.A.infoPass();
+    const seen = {};
+    let g = 0;
+    while (t.L.S.info && t.L.S.info.stage !== 'end' && g++ < 50) {
+      const id = t.L.S.info.order[t.L.S.info.i];
+      t.A.infoGo();
+      seen[id] = t.app.textContent;
+      t.A.infoHide();
+    }
+    expect(Object.keys(seen).length).toBe(6);
+    expect(seen.p2).toContain('Tu es amoureux de P4');
+    expect(seen.p4).toContain('Tu es amoureux de P2');
+    expect(seen.p3).toContain('tu n’es pas amoureux');
+    t.A.next();
+    expect(t.L.S.info).toBe(null);
+  });
+
+  it('Capitaine tiré au sort, successeur tiré au sort', async () => {
+    const t = await setup('narr', ['loup', 'villageois', 'villageois', 'villageois', 'villageois', 'villageois']);
+    t.L.S.captainPick = 'hasard';
+    t.A.startNight();
+    quietDawn(t);
+    t.A.proceed();
+    expect(t.L.S.screen).toBe('mayor');
+    t.A.mayorDraw();
+    const cap = t.L.S.sub;
+    expect(cap).toBeTruthy();
+    t.A.mayorOk();
+    expect(t.L.S.captain).toBe(cap);
+    expect(t.L.S.screen).toBe('day');
+    t.A.toVote();
+    t.A.voteHand();
+    t.A.elim(cap);
+    t.A.proceed();
+    expect(t.L.S.screen).toBe('pend');
+    t.A.succDraw();
+    t.A.succ();
+    const c2 = t.L.S.captain;
+    expect(c2).not.toBe(cap);
+    expect(t.L.S.players.find((p) => p.id === c2).alive).toBe(true);
+  });
 });

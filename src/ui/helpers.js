@@ -124,7 +124,7 @@ export function isPublic() {
   if (!S.players.length) return false;
   const s = S.screen;
   if (['dealt', 'morning', 'day', 'mayor', 'verdict', 'servante', 'pend', 'end'].includes(s)) return true;
-  if (s === 'night') return S.mode === 'narr' || S.np !== 'turns';
+  if (s === 'night') return S.mode === 'narr' ? !(S.info && S.info.stage !== 'end') : S.np !== 'turns';
   if (s === 'vote') return !S.vote || S.vote.method !== 'secret' || S.vote.stage === 'tally';
   return false;
 }

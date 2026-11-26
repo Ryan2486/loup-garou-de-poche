@@ -10,6 +10,8 @@ export function fresh() {
     mode: 'pass',
     tts: false,
     captainOpt: true,
+    captainPick: 'choix',
+    info: null,
     n: 8,
     comp: suggest(8),
     roster: [],

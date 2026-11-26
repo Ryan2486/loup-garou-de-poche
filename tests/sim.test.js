@@ -131,6 +131,7 @@ async function runAll(mode) {
       doClick('mode', mode);
       stats.modes[mode]++;
       if (rnd() < 0.2) doClick('capOpt');
+      if (S().captainOpt && rnd() < 0.5) doClick('capPick', 'hasard');
       if (rnd() < 0.7) doClick('clearRoles');
       const focus = SPECIALS[g % SPECIALS.length];
       const want = new Set([focus]);

@@ -16,6 +16,7 @@ import {
   resolveWolves,
   NSTEPS,
   actKind,
+  campOf,
 } from '../../rules.js';
 import { esc, av, grid, faces, script, roleCard, smallCard, infoBoxes, header } from '../helpers.js';
 
@@ -48,6 +49,49 @@ function wolfNames() {
     .join(', ');
 }
 
+/* Reconnaissance : le narrateur tapote les épaules, ou le téléphone fait le tour de tous les joueurs. */
+const INFO_INTRO = {
+  lovers: 'Cupidon se rendort. Les amoureux vont maintenant se reconnaître.',
+  family: 'Les sœurs et les frères vont maintenant se reconnaître.',
+  charmed: 'Le joueur de flûte se rendort. Les charmés vont maintenant se reconnaître.',
+};
+function infoFor(kind, p) {
+  if (kind === 'lovers') {
+    if (S.lovers && S.lovers.includes(p.id)) {
+      const o = P(S.lovers.find((x) => x !== p.id));
+      return `<div class="lover">${av(o, 'lg')}<p><b>Tu es amoureux de ${esc(o.name)}.</b> Si l’un de vous meurt, l’autre meurt de chagrin.${campOf(o) !== campOf(p) ? ' Vous n’êtes pas du même camp : vous gagnez si vous êtes les deux derniers survivants.' : ''}</p></div>`;
+    }
+    return `<div class="panel"><h3>Pas de flèche pour toi</h3><p class="muted">Cupidon ne t’a pas choisi : tu n’es pas amoureux.</p></div>`;
+  }
+  if (kind === 'family') {
+    if (p.role === 'soeurs' || p.role === 'freres') {
+      const fam = S.players.filter((q) => q.role === p.role && q.id !== p.id);
+      return `<div class="panel"><h3>${p.role === 'soeurs' ? 'Ta sœur' : 'Tes frères'}</h3>${faces(fam)}</div>`;
+    }
+    return `<div class="panel"><h3>Pas de famille ici</h3><p class="muted">Tu n’as ni sœur ni frère dans ce village.</p></div>`;
+  }
+  if (p.charmed) {
+    const ch = alive().filter((q) => q.charmed && q.id !== p.id);
+    return `<div class="panel"><h3>Tu es charmé</h3><p class="muted">Le joueur de flûte t’a envoûté. Tu restes dans ton camp.</p>${ch.length ? `<span class="eyebrow">Les autres charmés</span>${faces(ch)}` : ''}</div>`;
+  }
+  return `<div class="panel"><h3>Pas charmé</h3><p class="muted">La flûte ne t’a pas atteint.</p></div>`;
+}
+function recog(kind, tapHtml) {
+  const I = S.info;
+  if (I) {
+    if (I.stage === 'end')
+      return `${script('Tout le monde a regardé. Rendez le téléphone au narrateur, puis refermez les yeux.')}<button class="btn primary" data-a="next">Continuer la nuit</button>`;
+    const p = P(I.order[I.i]);
+    if (I.stage === 'cover')
+      return `<div class="cover"><span class="eyebrow">Passage ${I.i + 1} sur ${I.order.length}</span>${av(p, 'xl')}<h2>Donne le téléphone à ${esc(p.name)}</h2><p class="muted">Ne regarde pas l’écran pendant que tu le passes.</p></div><button class="btn primary" data-a="infoGo">Je suis ${esc(p.name)}</button>`;
+    return `${infoFor(kind, p)}<button class="btn primary" data-a="infoHide">Cacher et passer</button>`;
+  }
+  if (S.sub === 'tap') return tapHtml;
+  return `${script(INFO_INTRO[kind])}<div class="stack"><b>Comment les prévenir ?</b>
+<button class="opt" data-a="infoTap"><span class="dot"></span><span><b>Je me déplace et je tapote</b><span class="small muted">Le narrateur touche l’épaule des joueurs concernés, qui ouvrent les yeux et se reconnaissent.</span></span></button>
+<button class="opt" data-a="infoPass"><span class="dot"></span><span><b>Faire tourner le téléphone</b><span class="small muted">Chaque joueur prend le téléphone à son tour et voit en secret s’il est concerné. Tout le monde le tient, donc personne ne devine rien.</span></span></button></div>`;
+}
+
 /* Mode narrateur : une étape à la fois */
 function nightNarr() {
   const st = NSTEPS[S.step];
@@ -65,11 +109,17 @@ function nightNarr() {
     case 'cupid':
       return `${script('Cupidon, réveille-toi. Désigne les deux joueurs qui tomberont amoureux.')}${grid(alive())}${btn('cupidOk', 'Unir ces deux joueurs', S.sel.length === 2)}`;
     case 'lovers':
-      return `${script('Cupidon se rendort. Je touche l’épaule des amoureux. Amoureux, ouvrez les yeux, reconnaissez-vous, puis rendormez-vous.', 'Trop loin pour les toucher ? Convenez d’un signal discret, ou passez au mode « Le téléphone tourne ».')}${faces(S.lovers.map(P))}${btn('next', 'Continuer')}`;
+      return recog(
+        'lovers',
+        `${script('Cupidon se rendort. Je touche l’épaule des amoureux. Amoureux, ouvrez les yeux, reconnaissez-vous, puis rendormez-vous.', 'Rappel : tu peux aussi faire tourner le téléphone.')}${faces(S.lovers.map(P))}${btn('next', 'Continuer')}`,
+      );
     case 'family': {
       const s = holders('soeurs'),
         f = holders('freres');
-      return `${script((s.length > 1 ? 'Les deux sœurs se réveillent et se reconnaissent. ' : '') + (f.length > 1 ? 'Les trois frères se réveillent et se reconnaissent. ' : '') + 'Puis ils se rendorment.')}${s.length > 1 ? `<span class="eyebrow">Sœurs</span>${faces(s)}` : ''}${f.length > 1 ? `<span class="eyebrow">Frères</span>${faces(f)}` : ''}${btn('next', 'Continuer')}`;
+      return recog(
+        'family',
+        `${script((s.length > 1 ? 'Les deux sœurs se réveillent et se reconnaissent. ' : '') + (f.length > 1 ? 'Les trois frères se réveillent et se reconnaissent. ' : '') + 'Puis ils se rendorment.')}${s.length > 1 ? `<span class="eyebrow">Sœurs</span>${faces(s)}` : ''}${f.length > 1 ? `<span class="eyebrow">Frères</span>${faces(f)}` : ''}${btn('next', 'Continuer')}`,
+      );
     }
     case 'enfant': {
       const e = holder('enfant');
@@ -112,7 +162,10 @@ function nightNarr() {
       return `${script('Joueur de flûte, réveille-toi. Choisis deux joueurs à charmer.')}${grid(alive().filter((p) => p.id !== f.id && !p.charmed))}${btn('fluteOk', 'Charmer', S.sel.length === Math.min(2, alive().filter((p) => p.id !== f.id && !p.charmed).length))}`;
     }
     case 'charmed':
-      return `${script('Je touche l’épaule des nouveaux charmés. Tous les charmés, ouvrez les yeux, reconnaissez-vous, puis rendormez-vous.')}${faces(alive().filter((p) => p.charmed))}${btn('next', 'Continuer')}`;
+      return recog(
+        'charmed',
+        `${script('Je touche l’épaule des nouveaux charmés. Tous les charmés, ouvrez les yeux, reconnaissez-vous, puis rendormez-vous.')}${faces(alive().filter((p) => p.charmed))}${btn('next', 'Continuer')}`,
+      );
     case 'dawn':
       return `${script('La nuit se termine. Gardez les yeux fermés encore un instant.')}${btn('dawn', 'Le jour se lève')}`;
   }

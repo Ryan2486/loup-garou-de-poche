@@ -59,6 +59,7 @@ export function proceed() {
     S.timer.left = S.timer.len;
     S.timer.endAt = null;
     if (S.captainOpt && !S.captainDone) {
+      S.sub = null;
       go('mayor');
       return;
     }
@@ -118,7 +119,13 @@ function pickMax() {
   return { cupid: 2, fox: 3, flute: 2 }[k] || 1;
 }
 /** Réglages conservés d’une partie à l’autre. */
-const keepSettings = () => ({ mode: S.mode, tts: S.tts, captainOpt: S.captainOpt, roster: S.roster });
+const keepSettings = () => ({
+  mode: S.mode,
+  tts: S.tts,
+  captainOpt: S.captainOpt,
+  captainPick: S.captainPick || 'choix',
+  roster: S.roster,
+});
 
 export const A = {};
 
@@ -157,6 +164,10 @@ A.tts = () => {
 };
 A.capOpt = () => {
   S.captainOpt = !S.captainOpt;
+  render();
+};
+A.capPick = (v) => {
+  S.captainPick = v;
   render();
 };
 A.suggest = () => {
@@ -281,8 +292,30 @@ A.heal = () => {
 };
 
 /* ---------- Nuit, mode narrateur ---------- */
+/* Reconnaissance (amoureux, sœurs/frères, charmés) : tapoter ou faire tourner le téléphone. */
+A.infoTap = () => {
+  S.sub = 'tap';
+  render();
+};
+A.infoPass = () => {
+  S.info = { kind: NSTEPS[S.step], order: shuffle(alive().map((p) => p.id)), i: 0, stage: 'cover' };
+  render();
+  top();
+};
+A.infoGo = () => {
+  S.info.stage = 'show';
+  render();
+  top();
+};
+A.infoHide = () => {
+  S.info.i++;
+  S.info.stage = S.info.i >= S.info.order.length ? 'end' : 'cover';
+  render();
+  top();
+};
 A.next = () => {
   S.step++;
+  S.info = null;
   S.sel = [];
   S.sel2 = [];
   S.sub = null;
@@ -484,15 +517,28 @@ A.pendDone = () => {
   S.sel = [];
   proceed();
 };
+A.succDraw = () => {
+  S.sub = pickRand(alive()).id;
+  render();
+};
 A.succ = () => {
-  S.captain = S.sel[0];
-  S.log.push(`${nm(S.sel[0])} devient capitaine.`);
+  const id = S.sub || S.sel[0];
+  if (!id) return;
+  S.captain = id;
+  S.log.push(`${nm(id)} devient capitaine${S.sub ? ' (tirage au sort)' : ''}.`);
   A.pendDone();
 };
+A.mayorDraw = () => {
+  S.sub = pickRand(alive()).id;
+  render();
+};
 A.mayorOk = () => {
-  S.captain = S.sel[0];
+  const id = S.sub || S.sel[0];
+  if (!id) return;
+  S.captain = id;
   S.captainDone = true;
-  S.log.push(`Jour ${S.day} : ${nm(S.sel[0])} est élu capitaine.`);
+  S.log.push(`Jour ${S.day} : ${nm(id)} devient capitaine${S.sub ? ' (tirage au sort)' : ''}.`);
+  S.sub = null;
   go('day');
 };
 A.mayorSkip = () => {
